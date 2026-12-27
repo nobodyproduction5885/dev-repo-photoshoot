@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "variance-report",
+  "name": "Variance report result",
+  "description": "Completed report state with account-level variance and review summary.",
+  "sceneId": "variance-report",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "frame": {
+    "kind": "anchor",
+    "selector": "[data-testid='report-panel']",
+    "padding": {
+      "top": 17,
+      "right": 20,
+      "bottom": 18,
+      "left": 20
+    },
+    "aspectRatio": "16:9",
+    "fallback": {
+      "x": 0.015,
+      "y": 0.075,
+      "width": 0.97,
+      "height": 0.86
+    }
+  },
+  "composition": {
+    "width": 1600,
+    "height": 900,
+    "background": "#0e151d",
+    "padding": 70,
+    "radius": 18,
+    "shadow": true,
+    "browserFrame": true,
+    "title": "Variance review, without spreadsheet drift",
+    "subtitle": "Budget, actuals, material exceptions, and approval context in one reproducible state"
+  },
+  "validation": {
+    "requiredText": [
+      "Variance report",
+      "Budget versus actual",
+      "Quarter is above plan",
+      "Net favorable variance"
+    ],
+    "forbiddenText": [
+      "Loading",
+      "Error"
+    ],
+    "requiredSelectors": [
+      "[data-testid='report-panel']"
+    ],
+    "noHorizontalOverflow": true,
+    "failOnConsoleError": true,
+    "stableForMs": 500
+  },
+  "output": {
+    "filename": "variance-report.png",
+    "approvedDirectory": "docs/assets/photoshoot"
+  },
+  "tags": [
+    "release",
+    "workflow",
+    "result"
+  ]
+}

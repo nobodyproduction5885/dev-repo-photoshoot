@@ -1,0 +1,137 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import os from "node:os";
+import net from "node:net";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const root = process.cwd();
+const output = process.env.PHOTOSHOOT_QA_OUTPUT || await fs.mkdtemp(path.join(os.tmpdir(), "photoshoot-recorder-studio-"));
+await fs.mkdir(output, { recursive: true });
+const fixture = path.join(output, "fixture");
+await fs.mkdir(fixture, { recursive: true });
+await fs.writeFile(path.join(fixture, "package.json"), JSON.stringify({ name: "recorder-ui", type: "module", scripts: { serve: "node server.mjs" } }));
+await fs.writeFile(path.join(fixture, "server.mjs"), `
+import http from "node:http";
+http.createServer((req,res)=>{res.writeHead(200,{'content-type':'text/html'});res.end(\`<!doctype html><html><head><title>Recorder QA target</title><style>body{font:24px Arial;background:#edf3ff;margin:40px}button,input{font:inherit;margin:10px}#result{padding:50px;background:#bfdbfe}</style></head><body><h1>Reader</h1><button data-testid="study" aria-label="Open study">Open study</button><label>Search<input name="query"></label><input type="password" value="private-password"><div id="result">Psalm 23</div><script>document.querySelector('button').onclick=()=>{document.querySelector('#result').textContent='Study result';location.hash='/study'}</script></body></html>\`)}).listen(Number(process.env.PHOTOSHOOT_PORT),'127.0.0.1');
+`);
+const port = await new Promise((resolve,reject)=>{const server=net.createServer();server.on("error",reject);server.listen(0,"127.0.0.1",()=>{const port=server.address().port;server.close(()=>resolve(port));});});
+const origin = "http://127.0.0.1:" + port;
+const token = randomUUID();
+const server = spawn(process.execPath, ["dist-node/standalone.js","--port",String(port),"--static","dist"], { cwd:root, windowsHide:true, env:{...process.env,PHOTOSHOOT_HOME:path.join(output,"runtime"),PHOTOSHOOT_DISABLE_DEMO:"1",PHOTOSHOOT_API_TOKEN:token}, stdio:["ignore","pipe","pipe"] });
+const logs=[]; server.stdout.on("data",data=>logs.push(String(data))); server.stderr.on("data",data=>logs.push(String(data)));
+async function request(route,body,method="POST") {
+  const response=await fetch(origin+route,{method,headers:{"content-type":"application/json","x-photoshoot-token":token},body:body===undefined?undefined:JSON.stringify(body)});
+  const data=await response.json(); if(!response.ok) throw new Error(data.error); return data;
+}
+let browser, page, snapshot;
+const checks=[];
+const errors=[];
+const expectedErrors=[];
+function check(name,value=true){assert.ok(value,name);checks.push({name,passed:true});}
+async function clickAndRead(name) {
+  const response=page.waitForResponse(r=>r.url().includes("/api/recordings/") && r.request().method()==="POST");
+  await page.getByRole("button",{name,exact:true}).click();
+  const data=await (await response).json();
+  if(data.error) throw new Error(data.error);
+  if(data.id) snapshot=data;
+  await page.getByRole("button",{name:"Refresh preview",exact:true}).waitFor();
+  await page.waitForFunction(()=>!document.querySelector('.recorder-dialog button[aria-label="Close recorder"]').disabled);
+  return data;
+}
+try {
+  for(let i=0;i<120;i++){try{if((await fetch(origin+"/api/health")).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+  const draft={root:fixture,name:"Recorder UI fixture",id:"recorder-ui",plan:{framework:"static-node",workingDirectory:".",startCommand:"${PHOTOSHOOT_NODE} server.mjs",url:"http://127.0.0.1:${PHOTOSHOOT_PORT}",readyPath:"/",initialPath:"/"}};
+  const preview=await request("/api/onboarding/preview",{draft});
+  await request("/api/onboarding/apply",{draft,inspectionFingerprint:preview.inspectionFingerprint,planFingerprint:preview.planFingerprint,expectedRevision:preview.revision,trustConfirmed:true});
+  browser=await chromium.launch({headless:true});
+  page=await browser.newPage({viewport:{width:1500,height:940}});
+  await page.addInitScript(value=>localStorage.setItem("photoshoot.apiToken",value),token);
+  page.on("pageerror",error=>errors.push(error.message));
+  page.on("console",message=>{if(message.type()==="error"){if(message.text().includes("409"))expectedErrors.push(message.text());else errors.push(message.text());}});
+  await page.goto(origin);
+  await page.getByRole("button",{name:"Record workflow",exact:true}).click();
+  check("page identity",page.url()===origin+"/" && (await page.title()).includes("Repo Photoshoot"));
+  await page.getByRole("button",{name:"Review launch plan",exact:true}).click();
+  await page.getByText("I authorize this launch command",{exact:false}).waitFor();
+  check("authorization required",await page.getByRole("button",{name:"Start recording session",exact:true}).isDisabled());
+  await page.getByRole("checkbox",{name:"I authorize this launch command",exact:false}).check();
+  const startResponse=page.waitForResponse(r=>r.url()===origin+"/api/recordings" && r.request().method()==="POST");
+  await page.getByRole("button",{name:"Start recording session",exact:true}).click();
+  snapshot=await (await startResponse).json();
+  await page.getByAltText("Current recording preview").waitFor();
+  check("virtual preview and transient session",Boolean(snapshot.frame?.image));
+  await page.screenshot({path:path.join(output,"recorder-initial.png"),fullPage:false});
+  check("password not returned",!JSON.stringify(snapshot).includes("private-password"));
+  await clickAndRead("Mark checkpoint");
+  await request("/api/recordings/"+snapshot.id+"/preview",{});
+  await page.getByRole("textbox",{name:"Inspect selector",exact:true}).fill('[data-testid="study"]');
+  await page.getByRole("button",{name:"Inspect element",exact:true}).click();
+  await page.getByRole("alert").filter({hasText:"Preview is stale"}).waitFor();
+  check("stale frame refused");
+  await clickAndRead("Refresh preview");
+  await clickAndRead("Inspect element");
+  await page.locator(".recorder-candidate").filter({hasText:'role=button'}).getByRole("radio").check();
+  await page.getByRole("checkbox",{name:"I reviewed this interaction",exact:false}).check();
+  await clickAndRead("Execute reviewed action");
+  check("reviewed semantic action changed route",snapshot.frame.route==="/#/study" && snapshot.steps.length===1);
+  await page.getByRole("textbox",{name:"Checkpoint name",exact:true}).fill("Study result");
+  await clickAndRead("Mark checkpoint");
+  await page.getByRole("button",{name:"Select step 1",exact:true}).click();
+  await page.getByLabel("Recorder action",{exact:true}).selectOption("waitFor");
+  await page.getByRole("textbox",{name:"Action selector",exact:true}).fill("#missing");
+  await page.getByLabel("Wait timeout",{exact:true}).fill("100");
+  await clickAndRead("Insert after");
+  await clickAndRead("Restart and replay all");
+  check("exact replay failure diagnostics",snapshot.failure?.stepIndex===1 && snapshot.failure?.selector==="#missing");
+  await page.screenshot({path:path.join(output,"recorder-failure.png"),fullPage:false});
+  await page.getByRole("button",{name:"Select step 2",exact:true}).click();
+  await clickAndRead("Delete step");
+  await clickAndRead("Restart and replay all");
+  await page.getByLabel("Recorder action",{exact:true}).selectOption("clickPoint");
+  await page.getByLabel("Point action label",{exact:true}).fill("Focus reader");
+  const canvas=page.locator(".recorder-dialog .point-studio__canvas");
+  const bounds=await canvas.boundingBox();
+  await canvas.click({position:{x:bounds.width*0.9,y:bounds.height*0.8}});
+  await page.getByRole("checkbox",{name:"I reviewed this interaction",exact:false}).check();
+  await clickAndRead("Execute reviewed action");
+  check("Point Studio fallback bound to prefix",snapshot.steps[1].step.action==="clickPoint" && Boolean(snapshot.steps[1].pointBinding));
+  await page.getByRole("button",{name:"Select step 2",exact:true}).click();
+  await clickAndRead("Replay before step");
+  check("replay resets required prefix",snapshot.appliedThrough===1 && snapshot.frame.route==="/#/study");
+  await clickAndRead("Save point repair");
+  await clickAndRead("Restart and replay all");
+  check("point repair replays",!snapshot.failure && snapshot.appliedThrough===2);
+  page.once("dialog",dialog=>dialog.dismiss());
+  await page.getByRole("button",{name:"Close recorder",exact:true}).click();
+  check("unsaved close can be cancelled",await page.getByRole("dialog",{name:"Semantic recorder",exact:true}).isVisible());
+  await clickAndRead("Mark checkpoint");
+  await page.screenshot({path:path.join(output,"recorder-desktop.png"),fullPage:false});
+  check("desktop has no horizontal clipping",await page.locator(".recorder-dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.setViewportSize({width:780,height:960});
+  await page.screenshot({path:path.join(output,"recorder-narrow.png"),fullPage:false});
+  check("narrow recorder fits",await page.locator(".recorder-dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.setViewportSize({width:1500,height:940});
+  await clickAndRead("Preview scene and pack files");
+  check("current and proposed file review",await page.getByText("Review files before saving",{exact:true}).isVisible());
+  await page.getByRole("checkbox",{name:"I reviewed these exact files",exact:false}).check();
+  await page.getByRole("checkbox",{name:"I authorize replacing the displayed existing files.",exact:true}).check();
+  await clickAndRead("Save reviewed files");
+  check("saved without recorder metadata",!(await fs.readFile(path.join(fixture,".photoshoot/scenes/main-view.json"),"utf8")).includes("pointBinding"));
+  await page.getByRole("button",{name:"Stop recording",exact:true}).click();
+  await page.getByRole("dialog",{name:"Semantic recorder",exact:true}).waitFor({state:"hidden"});
+  check("stop releases session",(await fetch(origin+"/api/recordings/"+snapshot.id,{headers:{"x-photoshoot-token":token}})).status===404);
+  check("no blank page or framework overlay",await page.getByRole("button",{name:"Record workflow",exact:true}).isVisible() && await page.locator("vite-error-overlay").count()===0);
+  check("console health",errors.length===0);
+} catch(error){await page?.screenshot({path:path.join(output,"recorder-error.png"),fullPage:true}).catch(()=>{});errors.push(String(error));process.exitCode=1;}
+finally {
+  if(snapshot?.id) await request("/api/recordings/"+snapshot.id,undefined,"DELETE").catch(()=>{});
+  await browser?.close();
+  server.kill("SIGTERM");
+  await new Promise(resolve=>{if(server.exitCode!==null)resolve();else server.once("exit",resolve);});
+  const report={passed:errors.length===0,method:"Playwright Chromium; Browser plugin not available",origin,viewports:[{width:1500,height:940},{width:780,height:960}],output,checks,errors,expectedErrors};
+  await fs.writeFile(path.join(output,"studio-recorder-qa.json"),JSON.stringify(report,null,2));
+  console.log(JSON.stringify(report,null,2));
+}

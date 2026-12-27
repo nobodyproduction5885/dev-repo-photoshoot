@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "automation-room",
+  "name": "Automation room",
+  "description": "Opens the healthy automation recipe overview.",
+  "path": "/automations",
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "[data-testid='automation-panel']",
+      "state": "visible",
+      "timeoutMs": 5000
+    }
+  ],
+  "colorScheme": "dark",
+  "reducedMotion": true
+}

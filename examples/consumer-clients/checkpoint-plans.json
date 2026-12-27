@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "kind": "repo-photoshoot.consumer-checkpoint-examples",
+  "qualification": "pending-live-consumer-validation",
+  "notExecutableRecipes": true,
+  "consumers": [
+    {
+      "repository": "Nobodyworld/app-3d-asset-forge",
+      "request": "Nobodyworld/dev-repo-photoshoot#44",
+      "workflowOwner": "Asset Forge Tauri/WebDriver qualification",
+      "checkpoints": [
+        "native-launcher",
+        "create-template",
+        "create-narrow-390",
+        "studio-after-save",
+        "library-after-relaunch",
+        "studio-persisted-selection"
+      ]
+    },
+    {
+      "repository": "Nobodyworld/app-planet-maker",
+      "request": "Nobodyworld/dev-repo-photoshoot#41",
+      "workflowOwner": "Planet Maker external native acceptance driver",
+      "checkpoints": [
+        "start-recent",
+        "project-open",
+        "geography-editor",
+        "empty-spatial",
+        "post-picker-cancel"
+      ]
+    },
+    {
+      "repository": "Nobodyworld/app-timeline-epoch",
+      "request": "Nobodyworld/app-timeline-epoch#21",
+      "workflowOwner": "EPOCH isolated native Tauri/SQLite acceptance using external UI driver",
+      "checkpoints": [
+        "empty-onboarding",
+        "event-created",
+        "timeline-nested-expanded",
+        "example-import-reviewed",
+        "import-complete-graph",
+        "entry-inspector-980",
+        "graph-fit",
+        "restart-persisted"
+      ]
+    }
+  ],
+  "requiredObservedBindings": [
+    "registered-project-id",
+    "observed-executable-and-native-window-class",
+    "explicit-current-window-review",
+    "checkpoint-to-saved-shot-map",
+    "consumer-source-and-artifact-hashes"
+  ],
+  "forbiddenAssumptions": [
+    "guessed-window-class",
+    "automatic-dialog-handoff",
+    "automatic-baseline-approval",
+    "consumer-acceptance-inferred-from-capture-success"
+  ]
+}

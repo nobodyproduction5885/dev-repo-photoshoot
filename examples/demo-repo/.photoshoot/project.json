@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "demo-dashboard",
+  "name": "Northstar Ledger Demo",
+  "description": "A deterministic local dashboard used to prove the complete capture, comparison, and approval workflow.",
+  "repositoryRoot": ".",
+  "target": {
+    "kind": "web",
+    "startCommand": "${PHOTOSHOOT_NODE} ../../scripts/demo-target.mjs --port ${PHOTOSHOOT_PORT}",
+    "workingDirectory": ".",
+    "url": "http://127.0.0.1:${PHOTOSHOOT_PORT}",
+    "readyPath": "/health",
+    "healthTimeoutMs": 30000,
+    "shutdownGraceMs": 1200,
+    "reuseExisting": false,
+    "allowRemote": false
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    },
+    "colorScheme": "dark",
+    "locale": "en-US",
+    "timezoneId": "America/Chicago"
+  }
+}

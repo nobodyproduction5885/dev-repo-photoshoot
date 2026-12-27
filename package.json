@@ -1,0 +1,147 @@
+{
+  "name": "dev-repo-photoshoot",
+  "version": "0.3.0",
+  "private": true,
+  "description": "A repo-aware studio for staging, capturing, comparing, approving, and reproducing application screenshots.",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "bin": {
+    "repo-photoshoot": "./dist-node/cli.js",
+    "repo-photoshoot-mcp": "./dist-node/mcp.js"
+  },
+  "exports": {
+    "./playwright": {
+      "types": "./dist-node/playwright.d.ts",
+      "import": "./dist-node/playwright.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n API,STUDIO -c auto \"npm:dev:server\" \"npm:dev:studio\"",
+    "dev:server": "tsx watch src/server/standalone.ts --port 5190",
+    "dev:studio": "vite --host 127.0.0.1 --port 3190",
+    "desktop:server": "tsx src/server/standalone.ts --port 5190",
+    "desktop": "npm run build && electron .",
+    "demo:target": "node scripts/demo-target.mjs",
+    "build": "npm run build:native && npm run build:studio && npm run build:node",
+    "build:native": "node scripts/build-native.mjs",
+    "build:studio": "vite build",
+    "build:node": "tsup --entry.standalone src/server/standalone.ts --entry.cli src/cli.ts --entry.mcp src/mcp.ts --entry.authority src/client/authority.ts --entry.playwright src/playwright.ts --format esm --platform node --target node20 --out-dir dist-node --clean --sourcemap && node scripts/copy-sdk-types.mjs",
+    "start": "node dist-node/standalone.js --port 5190 --static dist",
+    "desktop:prod": "npm run build && cross-env PHOTOSHOOT_PRODUCTION=1 electron .",
+    "package:dir": "npm run build && electron-builder --dir",
+    "package:win": "npm run build && electron-builder --win nsis portable",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude tests/integration/**",
+    "test:integration": "vitest run tests/integration --no-file-parallelism",
+    "test:all": "npm run test && npm run test:integration",
+    "verify": "npm run typecheck && npm run test && npm run build",
+    "setup:browsers": "playwright install chromium",
+    "photoshoot": "tsx src/cli.ts",
+    "mcp": "tsx src/mcp.ts",
+    "clean": "node scripts/clean.mjs",
+    "qa:native": "node scripts/qa-native-source.mjs"
+  },
+  "allowScripts": {
+    "electron@37.10.3": true,
+    "electron-winstaller@5.4.0": true,
+    "esbuild@0.27.7": true,
+    "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "body-parser": "^2.4.0"
+  },
+  "dependencies": {
+    "commander": "^14.0.0",
+    "express": "^5.1.0",
+    "lucide-react": "^0.542.0",
+    "nanoid": "^5.1.5",
+    "pixelmatch": "^7.1.0",
+    "playwright": "^1.55.0",
+    "pngjs": "^7.0.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.3.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.0.0",
+    "electron": "^37.3.1",
+    "electron-builder": "^26.0.12",
+    "tsx": "^4.20.5",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.4",
+    "vitest": "^3.2.4",
+    "wait-on": "^8.0.4"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "build": {
+    "appId": "world.nobody.dev-repo-photoshoot",
+    "productName": "Repo Photoshoot",
+    "directories": {
+      "output": "release"
+    },
+    "asar": true,
+    "asarUnpack": [
+      "examples/**",
+      "scripts/demo-target.mjs"
+    ],
+    "files": [
+      "dist/**",
+      "dist-node/**",
+      "electron/**",
+      "examples/**",
+      "scripts/demo-target.mjs",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.cjs"
+    },
+    "win": {
+      "extraFiles": [
+        {
+          "from": "launchers",
+          "to": ".",
+          "filter": [
+            "*.cmd"
+          ]
+        }
+      ],
+      "extraResources": [
+        {
+          "from": "native/windows/bin/x64",
+          "to": "native/x64",
+          "filter": [
+            "photoshoot-wgc.exe",
+            "build.json"
+          ]
+        }
+      ],
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "Repo-Photoshoot-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "Repo-Photoshoot-Portable-${version}-${arch}.${ext}",
+      "unpackDirName": true
+    }
+  }
+}

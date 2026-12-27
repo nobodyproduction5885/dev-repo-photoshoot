@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "variance-report",
+  "name": "Variance report",
+  "description": "Opens the completed Q2 budget-versus-actual report.",
+  "path": "/reports",
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "[data-testid='report-panel']",
+      "state": "visible",
+      "timeoutMs": 5000
+    }
+  ],
+  "colorScheme": "dark",
+  "reducedMotion": true
+}

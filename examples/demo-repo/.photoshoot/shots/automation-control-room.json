@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "automation-control-room",
+  "name": "Automation control room",
+  "description": "Feature overview for scheduled accounting recipes and status.",
+  "sceneId": "automation-room",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "frame": {
+    "kind": "normalized",
+    "rect": {
+      "x": 0.145,
+      "y": 0.075,
+      "width": 0.835,
+      "height": 0.86
+    },
+    "aspectRatio": "16:9"
+  },
+  "composition": {
+    "width": 1600,
+    "height": 900,
+    "background": "#10151d",
+    "padding": 72,
+    "radius": 18,
+    "shadow": true,
+    "browserFrame": true,
+    "title": "Operational recipes with visible ownership",
+    "subtitle": "Every automation shows its purpose, trigger, and current state"
+  },
+  "validation": {
+    "requiredText": [
+      "Automation control room",
+      "Bank reconciliation",
+      "Revenue schedule",
+      "Close package"
+    ],
+    "forbiddenText": [
+      "Loading",
+      "Failed"
+    ],
+    "requiredSelectors": [
+      "[data-testid='automation-panel']"
+    ],
+    "noHorizontalOverflow": true,
+    "failOnConsoleError": true,
+    "stableForMs": 500
+  },
+  "output": {
+    "filename": "automation-control-room.png",
+    "approvedDirectory": "docs/assets/photoshoot"
+  },
+  "tags": [
+    "release",
+    "feature",
+    "automation"
+  ]
+}

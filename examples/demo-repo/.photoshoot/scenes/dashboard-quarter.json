@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "dashboard-quarter",
+  "name": "Quarter dashboard",
+  "description": "Opens the command center and selects the quarter-to-date state.",
+  "path": "/",
+  "steps": [
+    {
+      "action": "click",
+      "selector": "[data-testid='date-range']"
+    },
+    {
+      "action": "click",
+      "selector": "[data-testid='range-quarter']"
+    },
+    {
+      "action": "waitFor",
+      "selector": "body[data-state='ready']",
+      "state": "visible",
+      "timeoutMs": 5000
+    }
+  ],
+  "colorScheme": "dark",
+  "reducedMotion": true
+}

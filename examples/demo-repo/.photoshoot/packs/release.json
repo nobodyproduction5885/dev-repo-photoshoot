@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "release",
+  "name": "Release pack",
+  "description": "Three representative product states for a repository README, website, or release announcement.",
+  "shotIds": [
+    "dashboard-hero",
+    "variance-report",
+    "automation-control-room"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "dashboard-hero",
+  "name": "Dashboard hero",
+  "description": "Primary README and release image after the quarter-to-date state is staged.",
+  "sceneId": "dashboard-quarter",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "frame": {
+    "kind": "anchor",
+    "selector": "[data-testid='dashboard-content']",
+    "padding": {
+      "top": 16,
+      "right": 18,
+      "bottom": 16,
+      "left": 18
+    },
+    "aspectRatio": "16:9",
+    "fallback": {
+      "x": 0.015,
+      "y": 0.075,
+      "width": 0.97,
+      "height": 0.862
+    }
+  },
+  "composition": {
+    "width": 1600,
+    "height": 900,
+    "background": "#0b1016",
+    "padding": 62,
+    "radius": 18,
+    "shadow": true,
+    "browserFrame": true
+  },
+  "validation": {
+    "requiredText": [
+      "Financial command center",
+      "Quarter to date",
+      "Net revenue",
+      "Revenue and operating expense"
+    ],
+    "forbiddenText": [
+      "Loading",
+      "Unhandled exception"
+    ],
+    "requiredSelectors": [
+      "[data-testid='dashboard-content']"
+    ],
+    "noHorizontalOverflow": true,
+    "failOnConsoleError": true,
+    "stableForMs": 550
+  },
+  "output": {
+    "filename": "dashboard-hero.png",
+    "approvedDirectory": "docs/assets/photoshoot"
+  },
+  "tags": [
+    "readme",
+    "release",
+    "hero"
+  ]
+}
