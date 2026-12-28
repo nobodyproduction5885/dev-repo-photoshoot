@@ -50,7 +50,12 @@
   },
   "overrides": {
     "body-parser": "^2.4.0",
-    "shell-quote@1": "1.12.0"
+    "shell-quote@1": "1.12.0",
+    "esbuild@0": "0.28.2",
+    "minimatch@10": "11.0.28",
+    "minimatch@9": "11.0.28",
+    "semver@7": "7.8.6",
+    "tar@7": "8.2.3"
   },
   "dependencies": {
     "commander": "^14.0.0",
@@ -75,7 +80,7 @@
     "concurrently": "^9.2.1",
     "cross-env": "^10.0.0",
     "electron": "^44.5.1",
-    "electron-builder": "^26.0.12",
+    "electron-builder": "26.18.0",
     "tsx": "^4.20.5",
     "tsup": "^8.5.0",
     "typescript": "^5.9.2",
