@@ -73,7 +73,7 @@ describe("CaptureEngine owned-resource lifecycle", () => {
   let fixture: RuntimeFixture;
   let engine: CaptureEngine;
   let close: ReturnType<typeof vi.fn>;
-  let stop: ReturnType<typeof vi.fn>;
+  let stop: ReturnType<typeof vi.fn<() => Promise<void>>>;
   let goto: ReturnType<typeof vi.fn>;
   beforeEach(async () => {
     fixture = await runtimeFixture();
@@ -82,7 +82,7 @@ describe("CaptureEngine owned-resource lifecycle", () => {
     fixture.project.scenes = [{ version: 1, id: shot.sceneId, name: "Scene", path: "/", steps: [] }];
     shot.viewport = { width: 320, height: 240 }; shot.frame = { kind: "viewport" };
     shot.validation = { stableForMs: 0 }; shot.composition = { width: 320, height: 240, background: "#000000", padding: 0, radius: 0, shadow: false };
-    close = vi.fn().mockResolvedValue(undefined); stop = vi.fn().mockResolvedValue(undefined); goto = vi.fn().mockResolvedValue(undefined);
+    close = vi.fn().mockResolvedValue(undefined); stop = vi.fn<() => Promise<void>>().mockResolvedValue(undefined); goto = vi.fn().mockResolvedValue(undefined);
     const page = {
       url: () => "http://127.0.0.1:4000/", on: () => undefined, goto,
       addStyleTag: async () => undefined,
