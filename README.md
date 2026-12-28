@@ -1,24 +1,36 @@
 # Repo Photoshoot
 
-Stage and compare repeatable screenshots of software projects.
+**Test project · Evaluation lab** · Source under review
 
-## Source overview
+Stage repeatable screenshots of software projects and compare visual changes.
 
-The workspace includes `src/`, `native/`, `tests/`, `examples/`.
+[Current scope](docs/STATUS.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-See `package.json` for dependencies and toolchain settings.
+## Try a small example
 
-This source snapshot is under review. Some assets, datasets and local configuration may be absent. The checks below cover selected components. Full runtime behavior remains unverified.
+Start with [`examples/demo-repo/.photoshoot/shots/automation-control-room.json`](examples/demo-repo/.photoshoot/shots/automation-control-room.json).
 
-## Local data
+Use the staged project and compare two images at the same display scale. Exclude unrelated windows and notifications. See [Windows checks](docs/WINDOWS-VALIDATION.md).
 
-Keep personal workspaces, browser profiles, credentials, backups and exports outside this checkout. Use fictional test inputs. Review changes in a separate copy before sharing. Ignore rules cannot protect tracked files.
+## Scope and data
 
+Capture only a staged test window. Review every image for private data before export. Windows package validation is separate from source checks.
 
-## Source checks
+Use fictional inputs in a separate workspace. Keep credentials, personal data, exports and backups outside the checkout.
 
-- Selected checks completed on Windows with Node 24. See the package scripts for available commands.
+## Check the source
+
+Use Node 24.18 or a compatible later 24.x release and npm. See [package scripts](package.json) for the available checks. Start in a clean checkout at the repository root.
+
+```sh
+npm ci --ignore-scripts
+npm run typecheck
+```
+
+The build includes native components. Use the test suite separately from desktop packaging and screenshot capture.
+
+These checks cover selected components. See [validation boundaries](docs/STATUS.md) before using the results to assess a release.
 
 ## License
 
-MIT. See the root license file for the applicable terms. Third-party material retains its own terms.
+[MIT](LICENSE) applies to the original project material. Third-party components retain their own terms.
