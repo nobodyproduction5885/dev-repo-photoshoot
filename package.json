@@ -17,6 +17,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "check:public": "npm run typecheck && npm run build:studio && vitest run tests/schema.test.ts tests/composer.test.ts tests/frame.test.ts tests/presentation-profiles.test.ts tests/point-actions.test.ts tests/explicitApprovalBoundary.test.ts tests/repository-inspector.test.ts tests/recorder.test.ts tests/security-patched-dependencies.test.ts",
     "dev": "concurrently -k -n API,STUDIO -c auto \"npm:dev:server\" \"npm:dev:studio\"",
     "dev:server": "tsx watch src/server/standalone.ts --port 5190",
     "dev:studio": "vite --host 127.0.0.1 --port 3190",
