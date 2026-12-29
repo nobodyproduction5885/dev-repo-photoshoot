@@ -24,8 +24,10 @@ Use Node 24.18 or a compatible later 24.x release and npm. See [package scripts]
 
 ```sh
 npm ci --ignore-scripts
-npm run typecheck
+npm run check:public
 ```
+
+Checks types, builds the studio and runs source tests for composition, capture plans, approval rules and dependencies. Full Windows packaging and live screenshot capture are separate. This command uses the checked-out source and its declared dependencies. It needs no additional repository access.
 
 The build includes native components. Use the test suite separately from desktop packaging and screenshot capture.
 
